@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orlando Convention Week, 4–12 Dec 2026</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#1B1330;--bg2:#271C45;--line:#463672;--accent:#E0A94C;--jade:#4E9787;--text:#F2EEF9;--muted:#B9AFD1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main,header,nav,footer{max-width:900px;margin:0 auto;padding:0 16px}
+h1{font-size:1.7rem;margin:24px 0 4px}
+h2{margin:36px 0 6px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h3{color:var(--accent);margin:20px 0 6px}
+.no{color:var(--accent);margin-right:10px;font-variant-numeric:tabular-nums}
+.sec-sub,.muted{color:var(--muted)}
+a{color:var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+nav a,button,.go{border:1px solid var(--line);background:var(--bg2);color:var(--text);padding:6px 11px;border-radius:4px;text-decoration:none;cursor:pointer;font:inherit;font-size:13px}
+nav a.back-btn{margin-right:auto;color:var(--accent);border-color:var(--accent)}
+button.on{background:var(--accent);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:12px}
+.card b{display:block;font-size:1.25rem;color:var(--accent)}
+.warn{border-left:4px solid var(--accent);background:var(--bg2);padding:10px 12px;margin:12px 0}
+#map{height:420px;border-radius:6px;margin:10px 0;background:var(--bg2)}
+.btns,.legs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:14px 0;border-top:2px dashed var(--accent);margin-top:18px}
+.strip .card{min-width:150px}
+.strip .card.rest{border-color:var(--jade)}
+table{width:100%;border-collapse:collapse;margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;font-size:14px}
+th{background:var(--bg2)}
+.checklist{list-style:none;padding:0;margin:1rem 0}
+.checklist li{padding:10px 12px;background:var(--bg2);border:1px solid var(--line);margin-bottom:6px;border-radius:4px;display:flex;align-items:center}
+.checklist li::before{content:"☐";display:inline-block;width:20px;color:var(--accent);font-size:14px;margin-right:10px;flex:none}
+.checklist li:hover{border-color:var(--accent)}
+footer{padding-bottom:40px}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr)}#map{height:320px}
+ .day thead{display:none}.day tr{display:block;border:1px solid var(--line);margin-bottom:8px;border-radius:6px}.day td{display:block;border:0;padding:3px 10px}.day td:first-child{color:var(--accent);font-weight:700}}
+</style>
+</head>
+<body>
+<header>
+<h1>Orlando Convention Week</h1>
+<div class="muted">Fri 4 – Sat 12 Dec 2026 · Solo · Convention + after-hours exploring · Cashless, Uber/Lyft, no rental · v1</div>
+<div class="muted">Local odometer: <span id="odo">–</span> (straight-line estimate, 5–10 Dec)</div>
+<div class="warn"><b>Tags:</b> [CERTAIN] verified fact · [LIKELY] from listings, recheck · [GUESSING] unverified. Nothing here is booked unless you have booked it. Hours were looked up on 2–3 Dec.</div>
+</header>
+<nav><a href="index.html" class="back-btn">← BACK</a><a href="#leave">00 Leave</a><a href="#route">01 Map</a><a href="#days">02 Days</a><a href="#base">03 Basecamp</a><a href="#transport">04 Getting around</a><a href="#food">05 Food</a><a href="#budget">06 Budget</a><a href="#checklist">07 Checklist</a></nav>
+<main>
+<section id="leave">
+<h2><span class="no">00</span>Leave Efficiency</h2>
+<div class="grid">
+<div class="card"><b>0</b>Public holiday days [LIKELY]</div>
+<div class="card"><b>6</b>Weekdays away (4, 7–11 Dec)</div>
+<div class="card"><b>9</b>Total days, 4–12 Dec</div>
+<div class="card"><b>1.5×</b>9 ÷ 6, if all taken as leave</div>
+</div>
+<p class="muted">If the convention counts as work travel, your leave may be lower. The 12 Dec arrival in Singapore is an estimate [LIKELY]: check your ticket.</p>
+</section>
+
+<section id="route">
+<h2><span class="no">01</span>Route Map</h2>
+<h3>Climate, 5–10 Dec</h3>
+<div class="grid">
+<div class="card"><b>14–25°C</b>Typical early-Dec range [LIKELY]</div>
+<div class="card"><b style="color:var(--jade)">Cool season</b>Cooler evenings; dark by about 5.30–6pm [LIKELY]</div>
+<div class="card"><b>Mostly dry</b>5 Dec has been dry in about 77% of the past 30 years [LIKELY]</div>
+<div class="card"><b>⚠️ Layer</b>Bring a light jacket for night outings and cold snaps</div>
+</div>
+<div class="btns" id="btns"></div>
+<div id="map"></div>
+<div class="legs" id="legs"></div>
+<div class="muted">Pins: <span style="color:#4E9787">● base</span> · <span style="color:#E0A94C">● activity</span> · <span style="color:#E8734A">● food</span> · <span style="color:#9bb7ff">● checkpoint</span>. Lines show stop order, not roads. Solid = outing, dashed = departure.</div>
+<div class="strip">
+<div class="card"><b>5 Sat</b>Epic Universe<br><span class="muted">arrival day · ~4 km each way</span></div>
+<div class="card"><b>6 Sun</b>Winter Park<br><span class="muted">lakes · ~25 km each way</span></div>
+<div class="card"><b>7 Mon</b>Cars + outlets<br><span class="muted">north I-Drive</span></div>
+<div class="card"><b>8 Tue</b>Karts + wheel<br><span class="muted">I-Drive</span></div>
+<div class="card"><b>9 Wed</b>Lake dinner + lights<br><span class="muted">~18 km each way</span></div>
+<div class="card rest"><b>10 Thu</b>Pack + fly<br><span class="muted">~18 km to MCO</span></div>
+</div>
+<p class="muted">Strip legend: <span style="color:var(--accent)">gold dashed centreline</span> = trip order · purple card border = outing day · <span style="color:var(--jade)">jade border</span> = travel-home/rest day. Distances are rough [GUESSING].</p>
+</section>
+
+<section id="days">
+<h2><span class="no">02</span>Day-by-Day Schedule</h2>
+<p class="sec-sub">Times are Orlando time. "Directions" opens Google Maps; choose the ride or walk shown. Fares and ride times are estimates [GUESSING].</p>
+<h3>Fri 4 – Sat 5: travel</h3>
+<p>Leave Singapore Fri 4. Land Sat 5 at 6am [CERTAIN, as you gave it].</p>
+<div id="schedule"></div>
+<h3>Fri 11 – Sat 12: travel home</h3>
+<p>In transit. Expected arrival in Singapore about Sat 12 [LIKELY].</p>
+</section>
+
+<section id="base">
+<h2><span class="no">03</span>Basecamp</h2>
+<div class="card">
+<b>Rosen Inn International</b>
+7600 International Drive, Orlando, FL 32819<br>
+Convention: OCCC West Building, 9800 International Drive, about 3–4 km [LIKELY].<br>
+Free shuttle to Universal/Epic Universe, morning departures; reserve a seat [LIKELY].<br>
+Denny's is next door and open 24 hours [LIKELY].<br>
+Check-in is listed as 4pm [LIKELY]. Ask about early check-in, bag storage, and check-out time on the 10th.
+</div>
+</section>
+
+<section id="transport">
+<h2><span class="no">04</span>Getting Around</h2>
+<ul>
+<li><b>Uber or Lyft</b> for every leg except the walk to Denny's. No trolley, no rental, no parking.</li>
+<li><b>Convention, 6–9 Dec:</b> set drop-off to "OCCC West Concourse, 9800 International Drive". Allow 30 minutes. Going out afterwards, pick the convention pickup point in the app [LIKELY].</li>
+<li><b>Check for an official convention shuttle</b> first [GUESSING it exists].</li>
+<li><b>Airport and Epic Universe:</b> follow signs to the rideshare pickup area.</li>
+<li><b>Late returns:</b> check the plate and driver name before getting in.</li>
+</ul>
+</section>
+
+<section id="food">
+<h2><span class="no">05</span>Food</h2>
+<table><thead><tr><th>Day</th><th>Breakfast</th><th>Lunch</th><th>Dinner</th></tr></thead><tbody>
+<tr><td>Sat 5</td><td>Denny's</td><td>Burning Blade Tavern</td><td>Oak &amp; Star Tavern</td></tr>
+<tr><td>Sun 6</td><td>Keke's</td><td>B-Line Diner or venue</td><td>4 Rivers</td></tr>
+<tr><td>Mon 7</td><td>Denny's</td><td>Venue</td><td>Boteco</td></tr>
+<tr><td>Tue 8</td><td>Keke's</td><td>B-Line Diner or venue</td><td>Gordon Ramsay Fish &amp; Chips</td></tr>
+<tr><td>Wed 9</td><td>Denny's</td><td>Venue</td><td>The Pinery</td></tr>
+<tr><td>Thu 10</td><td>Keke's</td><td>Kings Point</td><td>Airport / on board</td></tr>
+</tbody></table>
+<p class="muted">[LIKELY] Hours can change; check each morning. Sales tax is added to the bill. Table service usually expects an 18–20% tip.</p>
+</section>
+
+<section id="budget">
+<h2><span class="no">06</span>Budget (excluding flights, hotel, meals, shopping)</h2>
+<table><tbody>
+<tr><th>Epic Universe ticket</th><td>US$160–200 + tax [LIKELY]</td></tr>
+<tr><th>Winter Park boat</th><td>About US$20 [LIKELY]</td></tr>
+<tr><th>Dazzling Nights</th><td>From US$35 + tax [LIKELY]</td></tr>
+<tr><th>Auto Museum, Fun Spot, ICON Park wheel</th><td>Not priced yet: check online</td></tr>
+<tr><th>Convention rides, 4 days</th><td>US$65–120 [GUESSING]</td></tr>
+<tr><th>Other rides, including airport</th><td>US$180–330 [GUESSING]; some overlap with convention rides</td></tr>
+</tbody></table>
+</section>
+
+<section id="checklist">
+<h2><span class="no">07</span>Pre-Departure Checklist</h2>
+<p class="sec-sub">Normally 1–2 weeks ahead. You leave Friday 4 Dec, so do these today.</p>
+<h3>Accommodation &amp; Logistics</h3>
+<ul class="checklist">
+<li><b>🔴 CRITICAL: US entry approval (ESTA or visa) confirmed</b></li>
+<li><b>🔴 CRITICAL: Hotel booking confirmed; tell them you arrive early on 5 Dec</b></li>
+<li><b>🔴 CRITICAL: Epic Universe ticket for 5 Dec</b></li>
+<li><b>🔴 CRITICAL: Check return flight date and departure airport (MCO assumed)</b></li>
+<li>Dazzling Nights, 9 Dec, entry 6.30pm or later (official site; confirm the date is open)</li>
+<li>Reserve The Pinery, 9 Dec, 5pm</li>
+<li>Reserve Epic shuttle seat as soon as the hotel allows</li>
+</ul>
+<h3>Motorcycle/Vehicle &amp; Safety</h3>
+<ul class="checklist">
+<li>No vehicle rental in this plan</li>
+<li>Travel medical insurance active</li>
+<li>Uber and Lyft installed with a card added</li>
+</ul>
+<h3>Packing</h3>
+<ul class="checklist">
+<li>Light jacket, comfortable walking shoes</li>
+<li>Convention clothes and a change for after 2–3pm</li>
+<li>Passport, two cards on different networks, phone wallet, about US$40 backup</li>
+<li>Power bank and US plug adapter</li>
+<li>Spare bag space for shopping (S$500 GST relief on new goods)</li>
+</ul>
+<h3>Communication</h3>
+<ul class="checklist">
+<li>Roaming or eSIM</li>
+<li>Keep Singapore number able to receive bank codes</li>
+<li>Share this itinerary and hotel address with someone at home</li>
+</ul>
+<h3>Day-Before Checklist (Thu 3 Dec, tonight)</h3>
+<ul class="checklist">
+<li>Online check-in and baggage allowance</li>
+<li>Screenshot tickets and bookings</li>
+<li>Charge phone and power bank</li>
+</ul>
+</section>
+</main>
+<footer>
+<h2>🧭 Travel DNA Updates</h2>
+<ul>
+<li><b>Not available at home:</b> pick experiences you cannot get in Singapore (Sandbox VR cut).</li>
+<li><b>Cashless, rides over rentals:</b> for this trip, Uber/Lyft only; no trolley.</li>
+<li><b>One area per evening:</b> cluster stops so no leg backtracks across town.</li>
+</ul>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const P={
+hotel:["Rosen Inn International",28.452356,-81.473365,"base"],
+bline:["B-Line Diner, Hyatt Regency",28.427135,-81.467781,"food"],
+mco:["Orlando International Airport",28.424442,-81.310460,"check"],
+occ:["OCCC West Building",28.424827,-81.469436,"check"],
+dennys:["Denny's, 7660 International Dr",28.451523,-81.471279,"food"],
+kekes:["Keke's Breakfast Cafe",28.454368,-81.490021,"food"],
+kings:["Kings Point Brazilian & American",28.455343,-81.470495,"food"],
+epic:["Universal Epic Universe",28.440828,-81.447909,"act"],
+boat:["Scenic Boat Tour, 312 E Morse Blvd",28.597927,-81.346806,"act"],
+rivers:["4 Rivers Smokehouse, Winter Park",28.592868,-81.371142,"food"],
+museum:["Orlando Auto Museum, 5250 International Dr",28.468510,-81.447548,"act"],
+outlets:["Orlando International Premium Outlets",28.474671,-81.451529,"act"],
+boteco:["Boteco Restaurant, International Dr",28.470807,-81.451030,"food"],
+fun:["Fun Spot America, 5700 Fun Spot Way",28.465234,-81.455662,"act"],
+icon:["ICON Park",28.443238,-81.469291,"act"],
+ramsay:["Gordon Ramsay Fish & Chips, ICON Park",28.443445,-81.469158,"food"],
+pinery:["The Pinery, 295 NE Ivanhoe Blvd",28.565499,-81.373369,"food"],
+leu:["Harry P. Leu Gardens, 1920 N Forest Ave",28.567768,-81.357246,"act"]};
+
+/* rows: time, activity, from, to, how, note */
+const D=[
+{k:5,t:"Sat 5 · Arrive + Epic Universe",r:[
+["6.00am","Land, clear arrival, collect bags",null,null,"","Land time as you gave it"],
+["About 7am","Airport to hotel, drop bags","mco","hotel","Uber · 25–35 min · US$30–45","Check-in is listed as 4pm: ask the hotel to hold bags"],
+["8.00am","Breakfast","hotel","dennys","Walk · 2–5 min","Next door"],
+["9.15am","Go to Epic Universe","hotel","epic","Hotel shuttle, or Uber 10–15 min · US$10–18","Reserve shuttle seat; park 10am–8pm [LIKELY]"],
+["10am–8pm","Epic Universe; lunch Burning Blade, early dinner Oak & Star about 5.30pm",null,null,"","Oak & Star listed as closing 7pm. Leaving about 3pm is fine if jet lag hits"],
+["By 8pm","Return to hotel","epic","hotel","Uber · 10–20 min · US$12–25","Queue and surge likely at closing"]]},
+{k:6,t:"Sun 6 · Convention + Winter Park",r:[
+["Morning","Breakfast at Keke's","hotel","kekes","Uber · 5–8 min · US$8–12","Opens 7am"],
+["After breakfast","To convention","kekes","occ","Uber · 10–20 min · US$10–18",""],
+["Lunch break","B-Line Diner, or eat in the venue","occ","bline","Walk · about 5–15 min","Skip if the break is short"],
+["2.00pm","Leave for Winter Park","occ","boat","Uber · 35–45 min · US$28–40","Needs a 2pm exit. Leaving at 3pm gets you there about 3.40, very tight for the last boat at 4pm"],
+["3.00pm","Scenic Boat Tour (1 hour)",null,null,"","About US$20; listing shows cards accepted, older site says cash. Call +1 407 644 4056. No advance booking"],
+["4.00pm","Park Avenue stroll",null,null,"","Morse Museum closes 4pm Sunday: it is either boat or museum"],
+["5.15pm","Dinner at 4 Rivers","boat","rivers","Uber · 8–10 min · US$8–12","Sunday closes 7pm [LIKELY]: confirm it is open"],
+["6.30pm","Back to hotel","rivers","hotel","Uber · 25–35 min · US$22–35",""]]},
+{k:7,t:"Mon 7 · Auto Museum + outlets",r:[
+["Morning","Breakfast at Denny's","hotel","dennys","Walk · 2–5 min",""],
+["After breakfast","To convention (walk back to the hotel to be picked up)","hotel","occ","Uber · 5–15 min · US$8–15",""],
+["2.15pm","To Auto Museum","occ","museum","Uber · 10–20 min · US$10–18",""],
+["2.45–4.30pm","Orlando Auto Museum",null,null,"","Noon–9pm Monday [LIKELY]"],
+["4.30pm","To International Premium Outlets","museum","outlets","Uber · 5 min · US$7–10","Not the Vineland outlets"],
+["4.45–8.30pm","Shopping",null,null,"","Open 10am–9pm"],
+["8.45pm","Dinner at Boteco","outlets","boteco","Uber · 5 min · US$7–10","Serves until 10pm [LIKELY]"],
+["9.45pm","Back to hotel","boteco","hotel","Uber · 8–12 min · US$8–14","Keep shopping bags with you in the Uber boot"]]},
+{k:8,t:"Tue 8 · Fun Spot + ICON Park",r:[
+["Morning","Breakfast at Keke's","hotel","kekes","Uber · 5–8 min · US$8–12","Opens 7am"],
+["After breakfast","To convention","kekes","occ","Uber · 10–20 min · US$10–18",""],
+["Lunch break","B-Line Diner, or eat in the venue","occ","bline","Walk · about 5–15 min","Skip if the break is short"],
+["2.30pm","To Fun Spot America","occ","fun","Uber · 12–20 min · US$10–18","Listed noon–midnight Tuesday [LIKELY]"],
+["3.00–5.30pm","Go-karts and rides",null,null,"","Skip the alligator area"],
+["5.45pm","To ICON Park","fun","icon","Uber · 8–12 min · US$8–14",""],
+["6.00–8.30pm","Wheel after dark, dinner at Gordon Ramsay Fish & Chips","icon","ramsay","Walk · 2 min","Open until 10pm [LIKELY]"],
+["8.30pm","Back to hotel","ramsay","hotel","Uber · 5 min · US$7–10",""]]},
+{k:9,t:"Wed 9 · The Pinery + Dazzling Nights",r:[
+["Morning","Breakfast at Denny's","hotel","dennys","Walk · 2–5 min",""],
+["After breakfast","To convention","hotel","occ","Uber · 5–15 min · US$8–15",""],
+["3.00pm","Back to hotel to rest and change","occ","hotel","Uber · 5–15 min · US$8–15",""],
+["4.15pm","To The Pinery","hotel","pinery","Uber · 25–40 min · US$22–35","I-4 can be slow"],
+["5.00pm","Dinner by Lake Ivanhoe",null,null,"","Reserve. Open 4–10pm [LIKELY]"],
+["6.15pm","To Leu Gardens","pinery","leu","Uber · 8 min · US$8–12",""],
+["6.30–8.30pm","Dazzling Nights",null,null,"","Entry closes 5 min after your slot [LIKELY]"],
+["8.30pm","Back to hotel","leu","hotel","Uber · 25–35 min · US$22–35",""]]},
+{k:10,t:"Thu 10 · Pack + fly",dash:true,r:[
+["8.00am","Breakfast at Keke's","hotel","kekes","Uber · 5–8 min · US$8–12",""],
+["9.00am","Return, pack, weigh bags, check in online","kekes","hotel","Uber · 5–8 min · US$8–12",""],
+["10.00–11.30am","Optional last shop, only if packed","hotel","outlets","Uber · 8–12 min · US$8–14","Check check-out time first"],
+["11.30am","Back from outlets","outlets","hotel","Uber · 8–12 min · US$8–14","Only if you went"],
+["Noon","Lunch at Kings Point","hotel","kings","Uber · 3 min · US$7–9","Skip if running late"],
+["12.45pm","Back to hotel, collect bags","kings","hotel","Uber · 3 min · US$7–9",""],
+["1.30pm","To airport for 4.30pm flight","hotel","mco","Uber · 25–40 min · US$30–45","🔴 Do not leave later"]]}];
+
+const gm=p=>`${P[p][1]},${P[p][2]}`;
+const dir=(a,b,walk)=>`https://www.google.com/maps/dir/?api=1&origin=${gm(a)}&destination=${gm(b)}&travelmode=${walk?"walking":"driving"}`;
+
+const km=(a,b)=>{const R=6371,q=Math.PI/180,x=(P[b][1]-P[a][1])*q,y=(P[b][2]-P[a][2])*q;const h=Math.sin(x/2)**2+Math.cos(P[a][1]*q)*Math.cos(P[b][1]*q)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+
+document.getElementById("schedule").innerHTML=D.map(d=>`<h3>${d.t}</h3><table class="day"><thead><tr><th>Time</th><th>Activity</th><th>Distance / how to get there</th><th>Strategic notes</th></tr></thead><tbody>${d.r.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]?`${r[4]}<br>~${km(r[2],r[3]).toFixed(1)} km straight line<br><a target="_blank" rel="noopener" href="${dir(r[2],r[3],r[4].startsWith("Walk"))}">Directions</a>`:"–"}</td><td>${r[5]}</td></tr>`).join("")}</tbody></table>`).join("");
+
+document.getElementById("odo").textContent="about "+Math.round(D.reduce((s,d)=>s+d.r.reduce((t,r)=>t+(r[2]?km(r[2],r[3]):0),0),0))+" km";
+
+(function(){
+const btns=document.getElementById("btns"),legs=document.getElementById("legs");
+if(typeof L==="undefined"){document.getElementById("map").textContent="Map needs an internet connection. The directions links in the schedule still work online.";return}
+const map=L.map("map");
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(map);
+const layer=L.layerGroup().addTo(map),col={base:"#4E9787",act:"#E0A94C",food:"#E8734A",check:"#4a6fd1"};
+window.toggleDay=function(k){
+ layer.clearLayers();legs.innerHTML="";const pts=[],seen={};
+ D.filter(d=>k==="all"||d.k===k).forEach(d=>d.r.forEach(r=>{if(!r[2])return;
+  const line=[r[2],r[3]].map(i=>[P[i][1],P[i][2]]);
+  L.polyline(line,{color:"#7a4fc4",weight:3,dashArray:d.dash?"6 8":null}).addTo(layer);
+  [r[2],r[3]].forEach(i=>{pts.push([P[i][1],P[i][2]]);if(seen[i])return;seen[i]=1;
+   L.circleMarker([P[i][1],P[i][2]],{radius:7,color:"#1B1330",weight:2,fillColor:col[P[i][3]],fillOpacity:1}).bindPopup(`<b>${P[i][0]}</b><br><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${gm(i)}">Open in Google Maps</a>`).addTo(layer)});
+  if(k!=="all")legs.insertAdjacentHTML("beforeend",`<a class="go" target="_blank" rel="noopener" href="${dir(r[2],r[3],r[4].startsWith("Walk"))}">${P[r[2]][0].split(",")[0]} → ${P[r[3]][0].split(",")[0]}</a>`);
+ }));
+ if(pts.length)map.fitBounds(L.latLngBounds(pts).pad(0.15));
+ btns.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k===String(k)));
+};
+["all",...D.map(d=>d.k)].forEach(k=>{const b=document.createElement("button");b.dataset.k=k;b.textContent=k==="all"?"ALL DAYS":k+" Dec";b.onclick=()=>toggleDay(k);btns.appendChild(b)});
+toggleDay("all");
+})();
+</script>
+</body>
+</html>
